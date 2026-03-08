@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRONE ALERTING SYSTEM</title>
+    <style>
+        body {
+            background-color: #000000; /* Black background */
+            color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h1 {
+            color: #ff0000; /* Red heading */
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .data-container {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .feed {
+            background-color: #ffeb3b; /* Yellow color for the box */
+            border: 2px solid #00796b;
+            border-radius: 12px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            margin: 10px;
+            padding: 20px;
+            width: calc(100% - 40px);
+            max-width: 400px;
+            text-align: left;
+            white-space: pre-wrap; /* Ensure proper formatting of JSON */
+            color: #000000; /* Black text for yellow background */
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .feed:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+        }
+        .feed:hover::before {
+            opacity: 1;
+        }
+        .feed-content {
+            background-color: #ffffff; /* Light color for the content */
+            color: #000000; /* Dark text for light background */
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>DRONE ALERTING SYSTEM</h1>
+    <div id="data-container" class="data-container">
+        Loading data...
+    </div>
+
+    <script>
+        const apiKey = 'K0DYWE2NLDEZ7H9O';
+        const channelId = '2444986';
+        const apiUrl = `https://api.thingspeak.com/channels/${channelId}/feeds.json?api_key=${apiKey}`;
+
+        async function fetchData() {
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                displayData(data.feeds);
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.getElementById('data-container').innerText = 'Failed to load data';
+            }
+        }
+
+        function displayData(feeds) {
+            const container = document.getElementById('data-container');
+            container.innerHTML = '';
+
+            if (feeds.length === 0) {
+                container.innerText = 'No data available';
+                return;
+            }
+
+            feeds.forEach(feed => {
+                const feedElement = document.createElement('div');
+                feedElement.className = 'feed';
+                const feedContent = document.createElement('div');
+                feedContent.className = 'feed-content';
+                feedContent.innerText = JSON.stringify(feed, null, 2);
+                feedElement.appendChild(feedContent);
+                container.appendChild(feedElement);
+            });
+        }
+
+        // Fetch data initially
+        fetchData();
+
+        // Refresh data every 5 seconds (5000 milliseconds)
+        setInterval(fetchData, 500);
+    </script>
+</body>
+</html>
